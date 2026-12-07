@@ -21,9 +21,10 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 | 能力 | 说明 |
 |------|------|
 | **硬件识别** | 通过 USB ID 发现传感器（`27c6:55a4`、`27c6:55b4`） |
-| **固件兼容** | 接受任意 `GF32xx_RTSEC_APP_*` 版本（10041、10056、10062 等） |
-| **PSK 自动补给** | 检测到 Windows 写入的 PSK 后自动写入社区密钥，无需手动操作 |
-| **OpenSSL 3.x** | 修复 PSK 加密套件在 OpenSSL 3.x 下被拒的问题 |
+| **固件兼容** | 接受 `GF3268_RTSEC_APP_*` 与 `GF3208_RTSEC_APP_*`（`10041`、`10056` 及联想原厂 `10062`+ 免刷固件可用） |
+| **PSK 自动补给** | 检测到 Windows 写入的 PSK 后自动写入社区密钥并回读校验，无需手动操作 |
+| **TLS 与 OpenSSL 3.x** | 修复 PSK 加密套件在 OpenSSL 3.x 下被拒的问题，并在 `>= 10060` 固件自动跳过 `0xd4` |
+| **OpenCV 4 / 5 兼容** | 同时支持 `opencv4` 与 `opencv5`（适配 Arch 等滚动发行版） |
 | **双系统安全** | systemd 服务在启动时自动校准 PSK，Windows/Linux 切换无感 |
 | **TLS 会话预热** | 跨验证重试缓存 TLS 会话，瞬时重新认证 |
 
@@ -31,7 +32,7 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 
 | USB ID | 芯片 | 已验证平台 |
 |--------|------|-----------|
-| `27c6:55a4` | GF3208 / GF3268 | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
+| `27c6:55a4` | GF3208 / GF3268（`10041` 及原厂 `10062` 免刷） | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
 | `27c6:55b4` | GF3268 | Void Linux, Lenovo IdeaPad Flex 5；Fedora 44, Lenovo IdeaPad Flex 5 14（[#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)） |
 | `27c6:5584` | GF3268 | 未启用，待验证 |
 
@@ -62,7 +63,9 @@ sudo ./tools/install.sh
 
 安装脚本自动处理依赖、编译驱动并写入 udev 规则。PSK 辅助服务会被安装，但默认不启用；驱动本身会在激活时配置 PSK。需要开机辅助服务时，可执行 `sudo env INSTALL_PSK_SERVICE=1 ./tools/install.sh`。详见 [BUILDING.md](BUILDING.md)。
 
-### 一次性：刷固件
+### 一次性：刷固件（可选，10062+ 原厂固件通常无需刷写）
+
+> **说明：** 如果传感器已是 `GF3208`/`GF3268_RTSEC_APP_10062`（或 `10056`），现在可直接免刷固件使用。若固件为 `10024`，请勿盲目刷写（见 [#1](https://github.com/GuNanOvO/goodix-55x4-linux/issues/1)）。
 
 > **警告：** 固件刷写工具以 root 权限运行第三方 Python 代码，直接与 USB 传感器通信。执行前请审阅 [mpi3d/goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) 源码。刷写前工具会自动备份当前固件。
 

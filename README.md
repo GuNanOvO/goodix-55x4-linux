@@ -21,9 +21,10 @@ This driver replaces the system libfprint with a patched build that:
 | Capability | Detail |
 |------------|--------|
 | **Hardware detection** | Recognizes sensors by USB ID (`27c6:55a4`, `27c6:55b4`) |
-| **Firmware acceptance** | Accepts the `GF3268_RTSEC_APP_*` firmware family (10041, 10056, 10062, …) |
-| **PSK auto-provision** | Detects Windows-provisioned sensors and writes the community key on first use. No manual PSK step needed. |
-| **TLS cipher fix** | Works with OpenSSL 3.x (security level relaxation scoped to the sensor socketpair) |
+| **Firmware acceptance** | Accepts `GF3268_RTSEC_APP_*` and `GF3208_RTSEC_APP_*` (`10041`, `10056`, and stock Lenovo `10062`+ without flashing) |
+| **PSK auto-provision** | Detects Windows-provisioned sensors, writes the community key on first use, and verifies read-back |
+| **TLS cipher & handshake fix** | Works with OpenSSL 3.x (scoped to the sensor socketpair) and skips `0xd4` on firmware `>= 10060` |
+| **OpenCV 4 / 5 support** | Builds against `opencv4` or `opencv5` pkg-config names (including Arch Linux) |
 | **Dual-boot safe** | Optional systemd service auto-calibrates PSK when switching from Windows to Linux |
 | **Warm TLS sessions** | Avoids repeated TLS handshakes across healthy verify retries |
 
@@ -31,7 +32,7 @@ This driver replaces the system libfprint with a patched build that:
 
 | USB ID | Chip / Firmware | Tested On |
 |--------|-----------------|-----------|
-| `27c6:55a4` | GF3208 / GF3268, `GF3268_RTSEC_APP_10041` | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
+| `27c6:55a4` | GF3208 / GF3268, `GF3268_RTSEC_APP_10041` & stock `GF3208`/`GF3268_RTSEC_APP_10062` (no flash) | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
 | `27c6:55b4` | GF3268, `GF3268_RTSEC_APP_10056` | Void Linux, Lenovo IdeaPad Flex 5; Fedora 44, Lenovo IdeaPad Flex 5 14 ([#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)) |
 | `27c6:5584` | GF3268 | Not enabled; awaiting confirmation |
 
@@ -64,7 +65,9 @@ The install script handles dependencies, builds the driver, and installs udev ru
 
 See [BUILDING.md](docs/BUILDING.md) for manual steps and Arch Linux instructions.
 
-### One-time: Firmware Flash
+### One-time: Firmware Flash (Optional — Usually Not Needed on 10062+)
+
+> **Note:** Sensors already on `GF3208`/`GF3268_RTSEC_APP_10062` (or `10056`) work **without flashing firmware**. Only try flashing if your sensor runs an incompatible firmware revision, and do **not** flash `10024` blindly (see [#1](https://github.com/GuNanOvO/goodix-55x4-linux/issues/1)).
 
 > **Warning:** The firmware flashing tool runs third-party Python code with root privileges via USB. Review the source at [mpi3d/goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) before execution. The tool backs up your current firmware automatically before flashing.
 
