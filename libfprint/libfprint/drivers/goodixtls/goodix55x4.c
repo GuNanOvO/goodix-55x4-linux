@@ -126,13 +126,24 @@ static void check_firmware_version(FpDevice *dev, gchar *firmware,
   fp_dbg("Device firmware: \"%s\"", firmware);
   g_print("%s\n", firmware);
 
-  if (strncmp(firmware, GOODIX_55X4_FIRMWARE_PREFIX,
-              strlen(GOODIX_55X4_FIRMWARE_PREFIX))) {
+  if (!g_str_has_prefix(firmware, GOODIX_55X4_FIRMWARE_PREFIX) &&
+      !g_str_has_prefix(firmware, GOODIX_55X4_FIRMWARE_PREFIX_3208)) {
     g_set_error(&error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                 "Invalid device firmware: \"%s\"", firmware);
     fpi_ssm_mark_failed(user_data, error);
     return;
   }
+
+  /* Stock Lenovo universal firmware (>= 10060, e.g. 10062/10063) drops the
+   * TLS session if sent 0xd4 after the handshake. */
+  const char *rev_str = strstr(firmware, "_APP_");
+  gboolean skip_tls_confirm = FALSE;
+  if (rev_str != NULL) {
+    guint64 rev = g_ascii_strtoull(rev_str + 5, NULL, 10);
+    if (rev >= 10060)
+      skip_tls_confirm = TRUE;
+  }
+  goodix_set_skip_tls_established(dev, skip_tls_confirm);
 
   fpi_ssm_next_state(user_data);
 }

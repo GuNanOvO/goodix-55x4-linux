@@ -340,6 +340,8 @@ gboolean goodix_dev_deinit (FpDevice *dev,
 
 void goodix_reset_state (FpDevice *dev);
 void goodix_cancel_receive(FpDevice *dev);
+void goodix_set_skip_tls_established (FpDevice *dev,
+                                      gboolean  skip);
 
 // ---- DEV SECTION END ----
 

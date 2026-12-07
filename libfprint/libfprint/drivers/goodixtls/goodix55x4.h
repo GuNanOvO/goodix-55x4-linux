@@ -25,9 +25,10 @@
 #define GOODIX_55X4_EP_OUT (0x1 | FPI_USB_ENDPOINT_OUT)
 
 #define GOODIX_55X4_FIRMWARE_VERSION ("GF3268_RTSEC_APP_10041")
-/* Accept any firmware in the GF3268_RTSEC_APP family (e.g. _10041, _10056)
- * rather than a single exact revision. */
+/* Accept firmware in the GF3268_RTSEC_APP or GF3208_RTSEC_APP family
+ * (e.g. _10041, _10056, _10062) rather than a single exact revision. */
 #define GOODIX_55X4_FIRMWARE_PREFIX ("GF3268_RTSEC_APP_")
+#define GOODIX_55X4_FIRMWARE_PREFIX_3208 ("GF3208_RTSEC_APP_")
 
 #define GOODIX_55X4_PSK_FLAGS (0xbb020007)
 #define GOODIX_55X4_PSK_WRITE_FLAGS (0xbb010003)

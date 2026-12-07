@@ -56,6 +56,7 @@ typedef struct
 
   GCancellable       *transfer_cancel_tkn;
   gboolean            inited;
+  gboolean            skip_tls_established;
 } FpiDeviceGoodixTlsPrivate;
 
 G_DEFINE_ABSTRACT_TYPE_WITH_PRIVATE (FpiDeviceGoodixTls, fpi_device_goodixtls,
@@ -1355,6 +1356,7 @@ goodix_dev_init (FpDevice *dev, GError **error)
   priv->user_data = NULL;
   priv->data = NULL;
   priv->length = 0;
+  priv->skip_tls_established = FALSE;
   priv->transfer_cancel_tkn = g_cancellable_new ();
 
   return g_usb_device_claim_interface (fpi_device_get_usb_device (dev),
@@ -1382,6 +1384,15 @@ goodix_cancel_receive(FpDevice *dev)
   FpiDeviceGoodixTlsPrivate *priv =
     fpi_device_goodixtls_get_instance_private (self);
   g_cancellable_cancel (priv->transfer_cancel_tkn);
+}
+
+void
+goodix_set_skip_tls_established (FpDevice *dev, gboolean skip)
+{
+  FpiDeviceGoodixTls *self = FPI_DEVICE_GOODIXTLS (dev);
+  FpiDeviceGoodixTlsPrivate *priv =
+    fpi_device_goodixtls_get_instance_private (self);
+  priv->skip_tls_established = skip;
 }
 
 gboolean
@@ -1508,13 +1519,32 @@ on_tls_successfully_established (FpDevice *dev, gpointer user_data,
   ((GoodixNoneCallback) info->callback)(dev, info->user_data, error);
 }
 static void
+on_tls_handshake_settled (FpDevice *dev, gpointer user_data)
+{
+  on_tls_successfully_established (dev, NULL, NULL);
+}
+
+static void
 tls_handshake_done (FpiSsm *ssm, FpDevice *dev, GError *error)
 {
+  FpiDeviceGoodixTls *self = FPI_DEVICE_GOODIXTLS (dev);
+  FpiDeviceGoodixTlsPrivate *priv =
+    fpi_device_goodixtls_get_instance_private (self);
+
   if (error)
     {
       on_tls_successfully_established(dev, NULL, error);
       return;
     }
+
+  if (priv->skip_tls_established)
+    {
+      // Universal Lenovo firmware (>= 10060) drops TLS if sent 0xd4; wait
+      // briefly for the MCU to finish switching cleanly.
+      fpi_device_add_timeout (dev, 20, on_tls_handshake_settled, NULL, NULL);
+      return;
+    }
+
   goodix_send_tls_successfully_established (
     dev, on_tls_successfully_established, NULL);
 }
