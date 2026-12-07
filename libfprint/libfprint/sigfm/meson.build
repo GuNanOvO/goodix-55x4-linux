@@ -1,7 +1,12 @@
 
 sigfm_sources = ['sigfm.cpp']
 
-opencv = dependency('opencv4', required: true)
+# 'opencv4' was renamed to 'opencv5' in newer OpenCV 5.1 packages (e.g. Arch);
+# try opencv4 first for older distros and fall back to opencv5.
+opencv = dependency('opencv4', required: false)
+if not opencv.found()
+        opencv = dependency('opencv5', required: true)
+endif
 doctest = dependency('doctest', required: false, version: ['>=2.0.0', '<3.0.0'])
 
 libsigfm = static_library('sigfm',

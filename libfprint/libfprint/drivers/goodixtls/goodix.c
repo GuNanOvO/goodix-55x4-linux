@@ -502,6 +502,14 @@ goodix_receive_data_cb (FpiUsbTransfer *transfer, FpDevice *dev,
 
   goodix_receive_pack (dev, transfer->buffer, transfer->actual_length);
 
+  if (!priv->transfer_cancel_tkn ||
+      g_cancellable_is_cancelled (priv->transfer_cancel_tkn) ||
+      !priv->inited)
+    {
+      fp_dbg ("transfer cancelled during pack, aborting read loop...");
+      return;
+    }
+
   goodix_receive_data (dev);
 }
 

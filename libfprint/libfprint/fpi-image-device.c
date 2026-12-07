@@ -310,7 +310,11 @@ fpi_image_device_minutiae_detected (GObject *source_object, GAsyncResult *res, g
       if (priv->enroll_stage == fp_device_get_nr_enroll_stages (device))
         {
           fp_image_device_maybe_complete_action (self, g_steal_pointer (&error));
-          fpi_image_device_deactivate (self, FALSE);
+          /* With the finger still on the sensor, deactivate once it is
+           * lifted (see fpi_image_device_report_finger_status), as for the
+           * other actions; deactivating now is "not idle". */
+          if (priv->state != FPI_IMAGE_DEVICE_STATE_AWAIT_FINGER_OFF)
+            fpi_image_device_deactivate (self, FALSE);
         }
       else
         {
@@ -472,7 +476,8 @@ fpi_image_device_report_finger_status (FpImageDevice *self,
        */
       fp_image_device_change_state (self, FPI_IMAGE_DEVICE_STATE_IDLE);
 
-      if (action != FPI_DEVICE_ACTION_ENROLL)
+      if (action != FPI_DEVICE_ACTION_ENROLL ||
+          priv->enroll_stage == fp_device_get_nr_enroll_stages (device))
         fpi_image_device_deactivate (self, FALSE);
       else
         fp_image_device_enroll_maybe_await_finger_on (self);
