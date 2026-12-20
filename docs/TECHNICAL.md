@@ -80,6 +80,7 @@ These fixes are included in our codebase. Summary:
 | **sigfm doctest** | `sigfm/meson.build` | `doctest` dependency marked `required: false`; test target gated on `doctest.found()`. |
 | **sigfm thresholds** | `sigfm.cpp` | Inherited matching gates. Current values: `min_match=12`, Lowe's ratio `0.74`, verification threshold `48`, 24 enrollment samples. Sorting and numerical boundary fixes preserve these thresholds. |
 | **TLS warm session** | `goodix55x4.c` | Reuses TLS across retries; normal deactivation waits for scan completion, while failures invalidate the warm state. TLS teardown joins the worker thread and reads have bounded waits. |
+| **Per-sensor FDT thresholds** | `goodix55x4.c` | The finger-detect thresholds sent with FDT_DOWN / FDT_UP were compiled-in constants captured from one 55b4 unit. They are now read from the sensor itself: the FDT_MODE reply carries the measured per-zone base (4 header bytes + 12 LE uint16), and the thresholds are `base >> 1` — the same relation the vendor driver uses. The compiled-in tables remain as fallback when the reply is short or implausible (`GOODIX55X4_FDT_LEARN=0` forces them). A host-side check rejects captured frames that are indistinguishable from the calibration background, so a sensor that still reports a touch on an empty plate cannot capture a blank frame as a fingerprint (`GOODIX55X4_TOUCH_DIFF` overrides the threshold). |
 
 ### Our additions
 

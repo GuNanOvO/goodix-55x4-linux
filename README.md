@@ -155,7 +155,14 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ### Enroll hangs / no finger detection
 
-Some hardware revisions don't fire the finger-down interrupt reliably. Workaround: run the [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) `run_55a4.py` script to verify the sensor can capture images. If Python works but fprintd doesn't, the sensor may need a different FDT threshold — open an issue.
+The finger-detect thresholds are per-sensor: the driver reads the measured per-zone base from the sensor's own FDT_MODE reply and derives the thresholds from it, so a unit whose baseline differs from the reference unit should no longer report a finger on an empty plate or hang in the FDT cycle. Two environment variables help when diagnosing a unit (set them in the fprintd service environment):
+
+- `GOODIX55X4_FDT_LEARN=0` — keep the compiled-in threshold tables instead of learning them from the sensor.
+- `GOODIX55X4_TOUCH_DIFF=<n>` — mean per-pixel difference from the calibration background a frame needs before it is accepted as a touch (default 300).
+
+The `G_MESSAGES_DEBUG=all` fprintd log reports what was learned (`FDT thresholds learned from sensor: ...`) or why a reply was rejected.
+
+If the device still doesn't see a finger, run the [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) `run_55a4.py` script to verify the sensor can capture images, then open an issue with that log.
 
 ### "Device reported an error: Cannot run while suspended"
 

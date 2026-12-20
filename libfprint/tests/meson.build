@@ -254,6 +254,11 @@ if 'goodixtls55x4' in drivers
         dependencies: libfprint_private_dep,
         link_with: libfprint_drivers)
     test('goodix-packets', goodix_packet_tests, suite: 'unit-tests', env: envs)
+    goodix_fdt_tests = executable('test-goodix-fdt',
+        'test-goodix-fdt.c',
+        dependencies: libfprint_private_dep,
+        link_with: libfprint_drivers)
+    test('goodix-fdt', goodix_fdt_tests, suite: 'unit-tests', env: envs)
 endif
 
 if 'virtual_image' in drivers
