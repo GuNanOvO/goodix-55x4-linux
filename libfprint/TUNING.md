@@ -68,6 +68,13 @@ captures make up a template.
 - **Instant failure with no finger touch** — not a tuning problem. That is a
   stale fprintd session (`verify-disconnected`); see the self-heal in
   `swaylock-fprintd`'s `pam.c`.
+- **The driver captures blank frames with no finger on the plate, or hangs in
+  `SWITCH TO FDT UP`** — finger-detect thresholds do not match the unit. They
+  are read from the sensor's FDT_MODE reply per activation (`FDT thresholds
+  learned from sensor: ...` in the debug log) and fall back to the compiled-in
+  tables when that reply looks implausible; `GOODIX55X4_FDT_LEARN=0` forces the
+  fallback, and `GOODIX55X4_TOUCH_DIFF=<n>` (default 300) sets how much a frame
+  must differ from the calibration background before it counts as a touch.
 
 ## Measure before guessing
 
