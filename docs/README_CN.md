@@ -24,6 +24,7 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 | **固件兼容** | 接受 `GF3268_RTSEC_APP_*` 与 `GF3208_RTSEC_APP_*`（`10041`、`10056` 及联想原厂 `10062`+ 免刷固件可用） |
 | **PSK 自动补给** | 检测到 Windows 写入的 PSK 后自动写入社区密钥并回读校验，无需手动操作 |
 | **TLS 与 OpenSSL 3.x** | 修复 PSK 加密套件在 OpenSSL 3.x 下被拒的问题，并在 `>= 10060` 固件自动跳过 `0xd4` |
+| **自适应 FDT 阈值** | 从传感器 `FDT_MODE` 回复动态学习每颗芯片的分区手指检测阈值（`base >> 1`），配合主机端空白帧校验，避免误触或卡死在 `FDT UP` |
 | **OpenCV 4 / 5 兼容** | 同时支持 `opencv4` 与 `opencv5`（适配 Arch 等滚动发行版） |
 | **双系统安全** | systemd 服务在启动时自动校准 PSK，Windows/Linux 切换无感 |
 | **TLS 会话预热** | 跨验证重试缓存 TLS 会话，瞬时重新认证 |
@@ -33,7 +34,7 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 | USB ID | 芯片 | 已验证平台 |
 |--------|------|-----------|
 | `27c6:55a4` | GF3208 / GF3268（`10041` 及原厂 `10062` 免刷） | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
-| `27c6:55b4` | GF3268 | Void Linux, Lenovo IdeaPad Flex 5；Fedora 44, Lenovo IdeaPad Flex 5 14（[#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)） |
+| `27c6:55b4` | GF3268（`10041` / `10042` / `10056`） | Void Linux, Lenovo IdeaPad Flex 5；Fedora 44, Lenovo IdeaPad Flex 5 14（[#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)）；Linux Mint 22, Lenovo ThinkPad L490（[#3](https://github.com/GuNanOvO/goodix-55x4-linux/issues/3)） |
 | `27c6:5584` | GF3268 | 未启用，待验证 |
 
 > **已知限制——固件 `GF3268_RTSEC_APP_10024`**：搭载 `GF3268_RTSEC_APP_10024`（搭配 `MILAN_RTSEC_IAP_10013`，如 Lenovo IdeaPad C340-14API、小新 Air-14API 2019 的 `27c6:55b4` 传感器）目前**暂不支持**，PSK 写入命令（`0xe0`）会超时且密钥未生效。请勿盲目刷写固件，排查进展与诊断信息见 [#1](https://github.com/GuNanOvO/goodix-55x4-linux/issues/1)。
@@ -149,9 +150,16 @@ lsusb -d 27c6:
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-### 录入指纹时卡住
+### 录入指纹时卡住 / 误判手指按压
 
-部分硬件版本可能不触发手指按压中断。可以用 [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) 的 `run_55a4.py` 脚本验证传感器能正常采图。如果 Python 能出图但 fprintd 不行，传感器可能需要调整 FDT 阈值——请提 Issue。
+手指检测（FDT）阈值因传感器个体而异：驱动会从传感器自身的 `FDT_MODE` 回复中读取各区域本底值并动态推导阈值，从而避免空盘误判手指按下或卡死在 `FDT UP` 阶段。排障时可通过以下环境变量控制（设置在 `fprintd` 服务环境中）：
+
+- `GOODIX55X4_FDT_LEARN=0` — 禁用动态学习，强制回退到编译内置的静态阈值表。
+- `GOODIX55X4_TOUCH_DIFF=<n>` — 主机端判定有效按压所需的单像素平均背景差值（默认 `300`）。
+
+开启 `G_MESSAGES_DEBUG=all` 后，`fprintd` 日志会打印学到的阈值（`FDT thresholds learned from sensor: ...`）或回退原因。
+
+如果设备仍无法检测到手指，可以用 [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) 的 `run_55a4.py` 脚本验证传感器能正常采图，并附带上述日志提 Issue。
 
 ### "Device reported an error: Cannot run while suspended"
 
