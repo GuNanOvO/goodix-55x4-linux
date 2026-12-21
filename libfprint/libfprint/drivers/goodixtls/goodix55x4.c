@@ -1243,8 +1243,25 @@ static void deactivate_idle_complete(FpDevice *dev, gpointer user_data,
 static void dev_deactivate(FpImageDevice *img_dev) {
   FpDevice *dev = FP_DEVICE(img_dev);
   FpiDeviceGoodixTls55X4 *self = FPI_DEVICE_GOODIXTLS55X4(dev);
+  // While the scan is parked on the touch-poll timer no USB command is in
+  // flight, so goodix_receive_done() below would drop the cancel on the floor
+  // and leave self->scan_ssm running forever (next scan_start() asserts on it,
+  // and the warm path would wait for a scan_complete() that never comes).
+  // Finish the scan machine ourselves in that case.
+  gboolean parked_on_touch_poll = self->touch_poll_source != NULL;
   self->deactivating = TRUE;
   cancel_touch_poll(self);
+  if (parked_on_touch_poll && self->scan_ssm) {
+    if (self->active && !fpi_device_action_is_cancelled(dev)) {
+      fpi_ssm_mark_completed(self->scan_ssm);
+      return;
+    }
+    fpi_ssm_mark_failed(
+        self->scan_ssm,
+        g_error_new_literal(G_IO_ERROR, G_IO_ERROR_CANCELLED, "Scan cancelled"));
+    if (!fpi_device_action_is_cancelled(dev))
+      return;
+  }
   // The last enrollment image can finish processing before FDT_MODE2 / FDT_UP.
   // Let that scan drain its replies before completing a normal deactivation.
   if (self->active && !fpi_device_action_is_cancelled(dev)) {
