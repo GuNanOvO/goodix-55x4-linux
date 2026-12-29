@@ -97,6 +97,7 @@ The current driver accepts firmware beginning with `GF3268_RTSEC_APP_` or `GF320
 
 - `GF3268_RTSEC_APP_10041` — community firmware (confirmed working)
 - `GF3268_RTSEC_APP_10042` / `GF3268_RTSEC_APP_10056` — confirmed working on `27c6:55b4`
+- `GF3208_RTSEC_APP_10042` — confirmed working on `27c6:5584` (no flash)
 - `GF3208_RTSEC_APP_10062` / `GF3268_RTSEC_APP_10062` — stock Lenovo firmware (confirmed working without flashing; skips `0xd4` on firmware `>= 10060`)
 
 Firmware flashing is handled by [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump). Firmware images are in the [goodix-firmware](https://github.com/goodix-fp-linux-dev/goodix-firmware) repository.
