@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional boot-time PSK repair for Goodix 55a4/55b4 sensors."""
+"""Optional boot-time PSK repair for Goodix 5584/55a4/55b4 sensors."""
 
 import struct
 import sys
@@ -37,7 +37,7 @@ def encode_proto(payload, cmd, checksum=True):
 
 def find_device():
     return usb.core.find(idVendor=0x27c6,
-                         custom_match=lambda device: device.idProduct in (0x55a4, 0x55b4))
+                         custom_match=lambda device: device.idProduct in (0x5584, 0x55a4, 0x55b4))
 
 
 def init_device(device):

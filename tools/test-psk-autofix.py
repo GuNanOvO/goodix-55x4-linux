@@ -105,6 +105,8 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(api['main'](), 1)
         usb.util.dispose_resources.assert_called_once_with(device)
         matcher = usb.core.find.call_args.kwargs['custom_match']
+        self.assertTrue(matcher(types.SimpleNamespace(idProduct=0x5584)))
+        self.assertTrue(matcher(types.SimpleNamespace(idProduct=0x55a4)))
         self.assertTrue(matcher(types.SimpleNamespace(idProduct=0x55b4)))
         self.assertFalse(matcher(types.SimpleNamespace(idProduct=0x1234)))
         self.assertEqual(len(device.writes), 2)  # NOP and read; never write an unknown key.

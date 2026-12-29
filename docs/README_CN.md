@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/GuNanOvO/goodix-55x4-linux/actions/workflows/build.yml/badge.svg)](https://github.com/GuNanOvO/goodix-55x4-linux/actions/workflows/build.yml)
 
-Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55a4`、`27c6:55b4`，常见于 Lenovo ThinkBook、ThinkPad、IdeaPad 及淘宝 DIY 模块。
+Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:5584`、`27c6:55a4`、`27c6:55b4`，常见于 Lenovo ThinkBook、ThinkPad、IdeaPad 及淘宝 DIY 模块。
 
 基于 [TheWeirdDev/libfprint](https://github.com/TheWeirdDev/libfprint)、[jedbillyb/libfprint](https://github.com/jedbillyb/libfprint/tree/goodix-55b4-fixes) 和 [mpi3d/goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump) 的成果。
 
@@ -20,7 +20,7 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 
 | 能力 | 说明 |
 |------|------|
-| **硬件识别** | 通过 USB ID 发现传感器（`27c6:55a4`、`27c6:55b4`） |
+| **硬件识别** | 通过 USB ID 发现传感器（`27c6:5584`、`27c6:55a4`、`27c6:55b4`） |
 | **固件兼容** | 接受 `GF3268_RTSEC_APP_*` 与 `GF3208_RTSEC_APP_*`（`10041`、`10056` 及联想原厂 `10062`+ 免刷固件可用） |
 | **PSK 自动补给** | 检测到 Windows 写入的 PSK 后自动写入社区密钥并回读校验，无需手动操作 |
 | **TLS 与 OpenSSL 3.x** | 修复 PSK 加密套件在 OpenSSL 3.x 下被拒的问题，并在 `>= 10060` 固件自动跳过 `0xd4` |
@@ -35,7 +35,7 @@ Goodix 55x4 系列（GF3208/GF3268）指纹传感器 Linux 驱动。USB `27c6:55
 |--------|------|-----------|
 | `27c6:55a4` | GF3208 / GF3268（`10041` 及原厂 `10062` 免刷） | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
 | `27c6:55b4` | GF3268（`10041` / `10042` / `10056`） | Void Linux, Lenovo IdeaPad Flex 5；Fedora 44, Lenovo IdeaPad Flex 5 14（[#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)）；Linux Mint 22, Lenovo ThinkPad L490（[#3](https://github.com/GuNanOvO/goodix-55x4-linux/issues/3)） |
-| `27c6:5584` | GF3268 | 未启用，待验证 |
+| `27c6:5584` | GF3268 | Ubuntu 26.04.1 LTS, Lenovo IdeaPad 530S-14IKB（[#5](https://github.com/GuNanOvO/goodix-55x4-linux/issues/5)） |
 
 > **已知限制——固件 `GF3268_RTSEC_APP_10024`**：搭载 `GF3268_RTSEC_APP_10024`（搭配 `MILAN_RTSEC_IAP_10013`，如 Lenovo IdeaPad C340-14API、小新 Air-14API 2019 的 `27c6:55b4` 传感器）目前**暂不支持**，PSK 写入命令（`0xe0`）会超时且密钥未生效。请勿盲目刷写固件，排查进展与诊断信息见 [#1](https://github.com/GuNanOvO/goodix-55x4-linux/issues/1)。
 

@@ -47,7 +47,7 @@ fingerprint sensor ←──USB──→ goodixtls ←──socketpair──→ 
 
 ## udev Permissions
 
-The rule grants `0660` access to `27c6:55a4` and `27c6:55b4`, with group
+The rule grants `0660` access to `27c6:5584`, `27c6:55a4`, and `27c6:55b4`, with group
 `plugdev`. Group membership grants raw USB access; it does not imply an active
 local desktop session. fprintd normally runs as a system daemon, and its D-Bus
 operations have separate authorization rules.

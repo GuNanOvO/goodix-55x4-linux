@@ -46,7 +46,7 @@ Depends: $DEB_DEPENDS
 Replaces: libfprint-2-2
 Provides: libfprint-2-2
 Description: Goodix GF32xx fingerprint driver runtime ($DEB_DISTRO)
- Modified libfprint for USB 27c6:55a4/55b4. Built natively for $DEB_DISTRO.
+ Modified libfprint for USB 27c6:5584/55a4/55b4. Built natively for $DEB_DISTRO.
 EOF
 cat > "$DEB_ROOT/DEBIAN/postinst" <<'EOF'
 #!/bin/sh

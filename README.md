@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/GuNanOvO/goodix-55x4-linux/actions/workflows/build.yml/badge.svg)](https://github.com/GuNanOvO/goodix-55x4-linux/actions/workflows/build.yml)
 
-Linux driver for the Goodix 55x4 series fingerprint sensors — the `27c6:55a4` / `27c6:55b4` USB modules found in many Lenovo ThinkBook, ThinkPad, IdeaPad, and DIY modules.
+Linux driver for the Goodix 55x4 series fingerprint sensors — the `27c6:5584` / `27c6:55a4` / `27c6:55b4` USB modules found in many Lenovo ThinkBook, ThinkPad, IdeaPad, and DIY modules.
 
 Built on the work of [TheWeirdDev/libfprint](https://github.com/TheWeirdDev/libfprint), [jedbillyb/libfprint](https://github.com/jedbillyb/libfprint/tree/goodix-55b4-fixes), and [mpi3d/goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump).
 
@@ -20,7 +20,7 @@ This driver replaces the system libfprint with a patched build that:
 
 | Capability | Detail |
 |------------|--------|
-| **Hardware detection** | Recognizes sensors by USB ID (`27c6:55a4`, `27c6:55b4`) |
+| **Hardware detection** | Recognizes sensors by USB ID (`27c6:5584`, `27c6:55a4`, `27c6:55b4`) |
 | **Firmware acceptance** | Accepts `GF3268_RTSEC_APP_*` and `GF3208_RTSEC_APP_*` (`10041`, `10056`, and stock Lenovo `10062`+ without flashing) |
 | **PSK auto-provision** | Detects Windows-provisioned sensors, writes the community key on first use, and verifies read-back |
 | **TLS cipher & handshake fix** | Works with OpenSSL 3.x (scoped to the sensor socketpair) and skips `0xd4` on firmware `>= 10060` |
@@ -35,7 +35,7 @@ This driver replaces the system libfprint with a patched build that:
 |--------|-----------------|-----------|
 | `27c6:55a4` | GF3208 / GF3268, `GF3268_RTSEC_APP_10041` & stock `GF3208`/`GF3268_RTSEC_APP_10062` (no flash) | Debian forky/sid, Lenovo ThinkBook 16 G4+ IAP |
 | `27c6:55b4` | GF3268, `GF3268_RTSEC_APP_10041` / `10042` / `10056` | Void Linux, Lenovo IdeaPad Flex 5; Fedora 44, Lenovo IdeaPad Flex 5 14 ([#2](https://github.com/GuNanOvO/goodix-55x4-linux/issues/2)); Linux Mint 22, Lenovo ThinkPad L490 ([#3](https://github.com/GuNanOvO/goodix-55x4-linux/issues/3)) |
-| `27c6:5584` | GF3268 | Not enabled; awaiting confirmation |
+| `27c6:5584` | GF3268 | Ubuntu 26.04.1 LTS, Lenovo IdeaPad 530S-14IKB ([#5](https://github.com/GuNanOvO/goodix-55x4-linux/issues/5)) |
 
 > **Known limitation — firmware `GF3268_RTSEC_APP_10024`:** Sensors running `GF3268_RTSEC_APP_10024` (with `MILAN_RTSEC_IAP_10013`, reported on `27c6:55b4` in Lenovo IdeaPad C340-14API and XiaoXinAir-14API 2019) are **currently unsupported** because PSK provisioning (`0xe0`) times out without updating the sensor key. Do not flash firmware blindly; see [#1](https://github.com/GuNanOvO/goodix-55x4-linux/issues/1) for investigation status and diagnostic details.
 
@@ -112,7 +112,7 @@ On KDE, the lock screen uses a separate `kde-fingerprint` PAM stack. Keep its `k
 | File | Purpose |
 |------|---------|
 | `/usr/lib/x86_64-linux-gnu/libfprint-2.so*` | Patched libfprint with goodixtls55x4 driver |
-| `/etc/udev/rules.d/99-goodix-fp.rules` | USB device permissions (`0660`, group `plugdev`, for `27c6:55a4`/`55b4`) |
+| `/etc/udev/rules.d/99-goodix-fp.rules` | USB device permissions (`0660`, group `plugdev`, for `27c6:5584`/`55a4`/`55b4`) |
 | `/usr/local/bin/goodix-psk-autofix` | PSK detection and auto-repair script |
 | `/etc/systemd/system/goodix-psk-autofix.service` | Optional; runs before `fprintd.service` when explicitly enabled |
 

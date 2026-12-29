@@ -87,17 +87,17 @@ These fixes are included in our codebase. Summary:
 | Addition | File | Purpose |
 |----------|------|---------|
 | **Image routing fix** | `goodix.c` | After command `0x20` (MCU_GET_IMAGE), the device signals via `0xd0` that image data is ready via TLS channel. Accepted `0xd0` as valid reply to `0x20`. |
-| **udev rules** | `tools/99-goodix-fp.rules` | Grant user access to USB devices `27c6:55a4` and `27c6:55b4`. |
+| **udev rules** | `tools/99-goodix-fp.rules` | Grant user access to USB devices `27c6:5584`, `27c6:55a4`, and `27c6:55b4`. |
 | **PSK auto-fix service** | `tools/goodix-psk-autofix` | systemd service that checks PSK on boot and rewrites if Windows changed it during a prior session. |
 | **Build system fixes** | `libfprint/meson.build` | Removed `openssl_dep`/`threads_dep` from direct dependency list (already in `optional_deps` via foreach). |
 
 ## Firmware
 
-The current driver accepts firmware beginning with `GF3268_RTSEC_APP_`. Tested versions:
+The current driver accepts firmware beginning with `GF3268_RTSEC_APP_` or `GF3208_RTSEC_APP_`. Tested versions:
 
 - `GF3268_RTSEC_APP_10041` — community firmware (confirmed working)
-- `GF3268_RTSEC_APP_10056` — jedbillyb tested (confirmed working)
-- `GF3208_RTSEC_APP_10062` — original Windows firmware recorded during research; this prefix is not accepted by the current driver.
+- `GF3268_RTSEC_APP_10042` / `GF3268_RTSEC_APP_10056` — confirmed working on `27c6:55b4`
+- `GF3208_RTSEC_APP_10062` / `GF3268_RTSEC_APP_10062` — stock Lenovo firmware (confirmed working without flashing; skips `0xd4` on firmware `>= 10060`)
 
 Firmware flashing is handled by [goodix-fp-dump](https://github.com/mpi3d/goodix-fp-dump). Firmware images are in the [goodix-firmware](https://github.com/goodix-fp-linux-dev/goodix-firmware) repository.
 
